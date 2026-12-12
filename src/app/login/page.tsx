@@ -30,7 +30,7 @@ export default function Login() {
     });
     if (error) { setMsg(error.message); return; }
     setSent(true);
-    setMsg("Check your college inbox. Enter the 6-digit code from the email here.");
+    setMsg("Check your college inbox. Enter the 8-digit code from the email here.");
   }
 
   async function verifyCode(e: React.FormEvent) {
@@ -51,7 +51,7 @@ export default function Login() {
   return (
     <div className="mx-auto max-w-md">
       <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
-      <p className="mt-2 leading-7 text-neutral-600">Use your college email. We will send you a 6-digit sign-in code. Your email is never shown to anyone.</p>
+      <p className="mt-2 leading-7 text-neutral-600">Use your college email. We will send you an 8-digit sign-in code. Your email is never shown to anyone.</p>
       {!sent ? (
         <form onSubmit={sendCode} className="mt-8 space-y-4">
           <input type="email" required value={email} onChange={e=>setEmail(e.target.value)}
@@ -61,9 +61,9 @@ export default function Login() {
         </form>
       ) : (
         <form onSubmit={verifyCode} className="mt-8 space-y-4">
-          <input required inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+          <input required inputMode="numeric" autoComplete="one-time-code" maxLength={8}
             value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,""))}
-            placeholder="6-digit code"
+            placeholder="8-digit code"
             className="w-full rounded-xl border border-neutral-300 px-4 py-3 text-center text-2xl tracking-[0.4em] outline-none focus:border-neutral-900" />
           <button className="w-full rounded-full bg-neutral-900 py-3 text-white hover:bg-neutral-700">Sign in</button>
           <button type="button" onClick={()=>{setSent(false);setCode("");setMsg("");}}
