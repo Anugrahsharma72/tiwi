@@ -10,7 +10,7 @@ export default function Home() {
   useEffect(() => {
     if (isDemo) return;
     const t = setTimeout(() => {
-      let q = createClient().from("public_profiles").select("*")
+      let q = createClient().from("public_profiles").select("id, display_name")
         .order("display_name").limit(100);
       const term = query.trim().replace(/[%_\\]/g, "\\$&");
       if (term) q = q.ilike("display_name", `%${term}%`);
@@ -34,10 +34,7 @@ export default function Home() {
       <ul className="mt-4 divide-y divide-neutral-200">
         {shown.map(p => (
           <li key={p.id} className="flex items-center justify-between gap-4 py-4">
-            <div>
-              <p className="font-medium">{p.display_name}</p>
-              <p className="text-sm text-neutral-500">{p.received_count} letters received · {p.lovely_count} lovely letters</p>
-            </div>
+            <p className="font-medium">{p.display_name}</p>
             <Link href={`/write/${p.id}?name=${encodeURIComponent(p.display_name)}`}
               className="rounded-full border border-neutral-900 px-4 py-2 text-sm hover:bg-neutral-900 hover:text-white">
               Write</Link>

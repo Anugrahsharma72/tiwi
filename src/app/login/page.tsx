@@ -39,7 +39,20 @@ export default function Login() {
       email: cleanEmail,
       options: { emailRedirectTo: `${location.origin}/auth/callback` },
     });
-    if (error) { setMsg("Email not valid."); return; }
+    if (error) {
+      // "Email not valid." is only for a wrong/unlisted email. A failure
+      // to send the code (rate limit, mail problem) must say so, or a
+      // valid email looks rejected.
+      const m = error.message.toLowerCase();
+      if (m.includes("database") || m.includes("email not valid")) {
+        setMsg("Email not valid.");
+      } else if (m.includes("rate") || m.includes("too many") || m.includes("limit")) {
+        setMsg("Too many attempts. Wait a few minutes and try again.");
+      } else {
+        setMsg("Could not send the code. Try again in a few minutes.");
+      }
+      return;
+    }
     setSent(true);
     setMsg("Check your college inbox. Enter the 8-digit code from the email here.");
   }

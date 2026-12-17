@@ -6,7 +6,7 @@ export default function Leaderboard() {
   const [people, setPeople] = useState<Person[]>(isDemo ? [...demoPeople].sort((a,b)=>b.lovely_count-a.lovely_count) : []);
   useEffect(() => {
     if (isDemo) return;
-    createClient().from("public_profiles").select("*").order("lovely_count",{ascending:false}).order("display_name").limit(50)
+    createClient().from("public_profiles").select("id, display_name, lovely_count").order("lovely_count",{ascending:false}).order("display_name").limit(50)
       .then(({data}) => { if (data) setPeople(data as Person[]); });
   }, []);
   return (
@@ -17,7 +17,7 @@ export default function Leaderboard() {
         {people.map((p,i) => (
           <li key={p.id} className="flex items-center justify-between gap-4 py-4">
             <p><span className="mr-4 text-neutral-400">{i+1}</span><span className="font-medium">{p.display_name}</span></p>
-            <p className="text-sm text-neutral-600">{p.lovely_count} lovely · {p.received_count} received</p>
+            <p className="text-sm text-neutral-600">❤️ {p.lovely_count}</p>
           </li>
         ))}
       </ol>
