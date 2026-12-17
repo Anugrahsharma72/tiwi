@@ -13,7 +13,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Who can use Tiwi?",
-    a: "Only IIIT Allahabad students with an @iiita.ac.in email. You sign in with a one-time code sent to that address.",
+    a: "Only 2026 batch students (IIT, IEC, IIB, BDE, BDI and BDB) on the official batch list. You sign in with a one-time code sent to your roll-number @iiita.ac.in email. Other batches and other emails cannot join.",
   },
   {
     q: "Why a code and not a password?",
@@ -25,7 +25,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Why do I need a public name?",
-    a: "People find each other by name in the directory. You must set one before you can send letters. Your email is never shown.",
+    a: "People find each other by name in the directory. Your name comes from the official 2026 batch list and is locked, so nobody can use a nickname or pretend to be someone else. If the spelling is wrong, ask the admin to fix it. Your email is never shown.",
   },
   {
     q: "How does the leaderboard work?",

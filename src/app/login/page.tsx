@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { isDemo } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/client";
-const DOMAIN = process.env.NEXT_PUBLIC_COLLEGE_EMAIL_DOMAIN || "iiita.ac.in";
+// Tiwi is locked to the official 2026 batch list. The pattern check here
+// is only for a fast, clear message: the real check is server-side
+// (email_is_allowed + the auth trigger in supabase/allowed-students-2026.sql).
+const BATCH_EMAIL = /^(iit|iec|iib|bde|bdi|bdb)2026\d{3}@iiita\.ac\.in$/;
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -14,21 +17,29 @@ export default function Login() {
 
   useEffect(() => {
     const err = new URLSearchParams(location.search).get("error");
-    if (err) setMsg(err);
+    if (err) setMsg("Email not valid.");
   }, []);
 
   async function sendCode(e: React.FormEvent) {
     e.preventDefault();
     const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail.endsWith("@" + DOMAIN)) {
-      setMsg(`Only @${DOMAIN} college emails can join Tiwi.`); return;
+    if (!BATCH_EMAIL.test(cleanEmail)) {
+      setMsg("Email not valid."); return;
     }
     if (isDemo) { setMsg("Demo mode: connect Supabase to enable real sign-in."); return; }
+    // Reject emails that are not on the official list before sending a
+    // code. If the check itself is unavailable, continue: the database
+    // trigger still refuses off-list account creation.
+    const { data: allowed, error: checkError } =
+      await createClient().rpc("email_is_allowed", { check_email: cleanEmail });
+    if (!checkError && allowed === false) {
+      setMsg("Email not valid."); return;
+    }
     const { error } = await createClient().auth.signInWithOtp({
       email: cleanEmail,
       options: { emailRedirectTo: `${location.origin}/auth/callback` },
     });
-    if (error) { setMsg(error.message); return; }
+    if (error) { setMsg("Email not valid."); return; }
     setSent(true);
     setMsg("Check your college inbox. Enter the 8-digit code from the email here.");
   }
@@ -41,7 +52,12 @@ export default function Login() {
       token: code.trim(),
       type: "email",
     });
-    if (error) { setMsg(error.message); return; }
+    if (error) {
+      // A rejected email surfaces from the database trigger here;
+      // never show that raw error.
+      setMsg(/database|email/i.test(error.message) ? "Email not valid." : "Invalid code.");
+      return;
+    }
     const { data } = await supabase.rpc("my_profile");
     const profile = Array.isArray(data) ? data[0] : data;
     router.push(profile && !profile.name_set ? "/profile" : "/");
@@ -55,7 +71,7 @@ export default function Login() {
       {!sent ? (
         <form onSubmit={sendCode} className="mt-8 space-y-4">
           <input type="email" required value={email} onChange={e=>setEmail(e.target.value)}
-            placeholder={`you@${DOMAIN}`}
+            placeholder="iit2026xxx@iiita.ac.in"
             className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-neutral-900" />
           <button className="w-full rounded-full bg-neutral-900 py-3 text-white hover:bg-neutral-700">Send sign-in code</button>
         </form>
