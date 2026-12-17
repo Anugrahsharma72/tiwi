@@ -29,6 +29,7 @@ export default function Nav() {
           <Link className="hover:text-neutral-900" href="/">People</Link>
           <Link className="hover:text-neutral-900" href="/leaderboard">Leaderboard</Link>
           <Link className="hover:text-neutral-900" href="/inbox">Inbox</Link>
+          <Link className="hover:text-neutral-900" href="/faq">FAQ</Link>
           {isAdmin && (
             <Link className="hover:text-neutral-900" href="/admin">Admin</Link>
           )}
