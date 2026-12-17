@@ -11,6 +11,7 @@ export default function Profile() {
   );
   const [signedIn, setSignedIn] = useState(false);
   const [savedName, setSavedName] = useState("");
+  const [banned, setBanned] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -22,6 +23,7 @@ export default function Profile() {
       const { data: rows } = await supabase.rpc("my_profile");
       const profile = Array.isArray(rows) ? rows[0] : rows;
       if (profile?.display_name) setSavedName(profile.display_name);
+      if (profile?.is_banned) setBanned(true);
     });
   }, []);
 
@@ -35,6 +37,11 @@ export default function Profile() {
       <h1 className="text-3xl font-semibold tracking-tight">Your profile</h1>
       {savedName && (
         <p className="mt-4 text-xl font-medium text-neutral-900">{savedName}</p>
+      )}
+      {banned && (
+        <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+          Your account is banned.
+        </p>
       )}
       {msg && <p className="mt-4 text-sm text-neutral-600">{msg}</p>}
       {signedIn && (

@@ -10,6 +10,7 @@ const demoLetters: Letter[] = [
 export default function Inbox() {
   const [letters, setLetters] = useState<Letter[]>(isDemo ? demoLetters : []);
   const [msg, setMsg] = useState("");
+  const [banned, setBanned] = useState(false);
   useEffect(() => {
     if (isDemo) return;
     createClient().auth.getSession().then(({data}) => {
@@ -17,12 +18,22 @@ export default function Inbox() {
     });
     createClient().from("inbox_letters").select("*").order("created_at",{ascending:false})
       .then(({data}) => { if (data) setLetters(data as Letter[]); });
+    // Only the banned person themself ever sees this (admin sees a badge).
+    createClient().rpc("my_profile").then(({data}) => {
+      const profile = Array.isArray(data) ? data[0] : data;
+      if (profile?.is_banned) setBanned(true);
+    });
   }, []);
   async function rate(id: string, rating: string) {
+    const previous = letters.find(l => l.id === id)?.rating ?? null;
     setLetters(ls => ls.map(l => l.id === id ? { ...l, rating } : l));
     if (isDemo) { setMsg("Demo mode: rating saved locally."); return; }
     const { error } = await createClient().rpc("rate_letter", { letter: id, rating_value: rating });
-    if (error) setMsg(error.message);
+    if (error) {
+      // Put the old rating back: the button must not look saved.
+      setLetters(ls => ls.map(l => l.id === id ? { ...l, rating: previous } : l));
+      setMsg(error.message);
+    }
   }
   async function block(id: string) {
     if (!confirm("Block this anonymous sender forever?")) return;
@@ -39,6 +50,7 @@ export default function Inbox() {
     <div>
       <h1 className="text-3xl font-semibold tracking-tight">Inbox</h1>
       <p className="mt-2 text-neutral-600">Letters sent to you. Senders are anonymous.</p>
+      {banned && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">Your account is banned.</p>}
       {msg && <p className="mt-4 text-sm text-neutral-600">{msg}</p>}
       <div className="mt-8 space-y-6">
         {letters.map(l => (
@@ -47,10 +59,17 @@ export default function Inbox() {
             <p className="mt-3 text-xs text-neutral-400">{new Date(l.created_at).toLocaleDateString("en-IN")}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {RATINGS.map(r => (
-                <button key={r.value} title={r.help} onClick={() => rate(l.id, r.value)}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${l.rating === r.value
-                    ? "border-neutral-900 bg-neutral-900 text-white"
-                    : "border-neutral-300 hover:border-neutral-900"}`}>{r.label}</button>
+                <button key={r.value} disabled={banned} title={`${r.label} — ${r.help}`} aria-label={r.label}
+                  onClick={() => rate(l.id, r.value)}
+                  className={`rounded-full border px-3 py-1.5 ${r.value === "vulgar"
+                    ? `text-sm font-semibold ${l.rating === r.value
+                        ? "border-red-600 bg-red-600 text-white"
+                        : "border-red-300 text-red-600 hover:border-red-600"}`
+                    : `text-lg leading-none ${l.rating === r.value
+                        ? "border-neutral-900 bg-neutral-900"
+                        : "border-neutral-300 hover:border-neutral-900"}`}`}>
+                  {r.value === "vulgar" ? "⚠️ Vulgar" : r.emoji}
+                </button>
               ))}
               <button onClick={() => block(l.id)} className="rounded-full px-3 py-1.5 text-sm text-red-600 hover:bg-red-50">Block sender</button>
             </div>

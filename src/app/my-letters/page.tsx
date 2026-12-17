@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { isDemo } from "@/lib/demo";
+import { RATINGS, isDemo, ratingDisplay } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/client";
 
 type Sent = { receiver_name: string; rating: string | null; created_at: string };
@@ -34,10 +34,12 @@ export default function MyLetters() {
     });
   }, []);
 
-  const ratingRows: [string, number][] = stats ? [
-    ["Lovely", stats.lovely], ["Warm", stats.warm], ["Decent", stats.decent],
-    ["Poor", stats.poor], ["Unsettling", stats.unsettling], ["Vulgar", stats.vulgar],
-    ["Not rated yet", stats.unrated],
+  const ratingRows = stats ? [
+    ...[...RATINGS].reverse().map((r) => ({
+      label: r.label, display: ratingDisplay(r.value),
+      count: stats[r.value as keyof Stats] as number,
+    })),
+    { label: "Not rated yet", display: "Not rated yet", count: stats.unrated },
   ] : [];
 
   return (
@@ -54,9 +56,10 @@ export default function MyLetters() {
           </div>
           <h2 className="mt-8 text-lg font-medium">Ratings your letters received</h2>
           <div className="mt-3 divide-y divide-neutral-100">
-            {ratingRows.map(([label, count]) => (
+            {ratingRows.map(({ label, display, count }) => (
               <div key={label} className="flex items-center justify-between py-2.5 text-sm">
-                <span className={label === "Vulgar" && count > 0 ? "text-red-600" : ""}>{label}</span>
+                <span title={label} className={label === "Vulgar"
+                  ? "font-semibold text-red-600" : "text-lg leading-none"}>{display}</span>
                 <span className="font-medium">{count}</span>
               </div>
             ))}
@@ -74,7 +77,7 @@ export default function MyLetters() {
             <span>{s.receiver_name}</span>
             <span className="text-neutral-500">
               {new Date(s.created_at).toLocaleDateString("en-IN")} ·{" "}
-              <span className="capitalize text-neutral-900">{s.rating || "not rated yet"}</span>
+              <span title={s.rating || undefined} className={s.rating === "vulgar" ? "font-semibold text-red-600" : "text-neutral-900"}>{ratingDisplay(s.rating)}</span>
             </span>
           </div>
         ))}

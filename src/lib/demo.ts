@@ -8,11 +8,17 @@ export const demoPeople: Person[] = [
   { id: "demo-6", display_name: "Ishita Rao", received_count: 19, lovely_count: 11 },
 ];
 export const RATINGS = [
-  { value: "vulgar", label: "Vulgar", help: "Abusive, sexual or offensive" },
-  { value: "unsettling", label: "Unsettling", help: "Made me uncomfortable" },
-  { value: "poor", label: "Poor", help: "Careless, rude or low effort" },
-  { value: "decent", label: "Decent", help: "Fine, but nothing special" },
-  { value: "warm", label: "Warm", help: "Kind and thoughtful" },
-  { value: "lovely", label: "Lovely", help: "Truly beautiful" },
+  { value: "vulgar", label: "Vulgar", emoji: "⚠️", help: "Abusive, sexual or offensive" },
+  { value: "unsettling", label: "Unsettling", emoji: "😖", help: "Made me uncomfortable" },
+  { value: "poor", label: "Poor", emoji: "🙁", help: "Careless, rude or low effort" },
+  { value: "decent", label: "Decent", emoji: "🙂", help: "Fine, but nothing special" },
+  { value: "warm", label: "Warm", emoji: "😊", help: "Kind and thoughtful" },
+  { value: "lovely", label: "Lovely", emoji: "❤️", help: "Truly beautiful" },
 ] as const;
+// How a rating is shown: emoji, except Vulgar which stays as clear text.
+export function ratingDisplay(value: string | null): string {
+  const r = RATINGS.find((x) => x.value === value);
+  if (!r) return "not rated yet";
+  return r.value === "vulgar" ? "⚠️ Vulgar" : r.emoji;
+}
 export const isDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL;

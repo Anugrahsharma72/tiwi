@@ -5,10 +5,15 @@ import { createClient } from "@/lib/supabase/client";
 export default function WriteForm({ id, name }: { id: string; name: string }) {
   const [body, setBody] = useState("");
   const [msg, setMsg] = useState("");
+  const [banned, setBanned] = useState(false);
   useEffect(() => {
     if (isDemo) return;
     createClient().auth.getSession().then(({data}) => {
       if (!data.session) setMsg("Sign in with your college email first, then send your letter.");
+    });
+    createClient().rpc("my_profile").then(({data}) => {
+      const profile = Array.isArray(data) ? data[0] : data;
+      if (profile?.is_banned) setBanned(true);
     });
   }, []);
   async function submit(e: React.FormEvent) {
@@ -23,14 +28,15 @@ export default function WriteForm({ id, name }: { id: string; name: string }) {
       <h1 className="text-3xl font-semibold tracking-tight">To {name}</h1>
       <p className="mt-2 leading-7 text-neutral-600">Anonymous to them. One letter to this person per day, and to at most 3 people a day.</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
-        <textarea required minLength={10} maxLength={2000} rows={10} value={body}
+        <textarea required disabled={banned} minLength={10} maxLength={2000} rows={10} value={body}
           onChange={e=>setBody(e.target.value)} placeholder="Write your letter…"
           className="w-full rounded-2xl border border-neutral-300 p-4 leading-7 outline-none focus:border-neutral-900" />
         <div className="flex items-center justify-between">
           <span className="text-sm text-neutral-500">{body.length}/2000</span>
-          <button className="rounded-full bg-neutral-900 px-6 py-3 text-white hover:bg-neutral-700">Send anonymously</button>
+          <button disabled={banned} className="rounded-full bg-neutral-900 px-6 py-3 text-white hover:bg-neutral-700 disabled:opacity-40">Send anonymously</button>
         </div>
       </form>
+      {banned && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">Your account is banned.</p>}
       {msg && <p className="mt-4 text-sm text-neutral-600">{msg}</p>}
     </div>
   );

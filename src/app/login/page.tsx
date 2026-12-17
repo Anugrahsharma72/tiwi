@@ -71,7 +71,6 @@ export default function Login() {
       {!sent ? (
         <form onSubmit={sendCode} className="mt-8 space-y-4">
           <input type="email" required value={email} onChange={e=>setEmail(e.target.value)}
-            placeholder="iit2026xxx@iiita.ac.in"
             className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-neutral-900" />
           <button className="w-full rounded-full bg-neutral-900 py-3 text-white hover:bg-neutral-700">Send sign-in code</button>
         </form>
